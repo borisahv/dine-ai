@@ -1,0 +1,164 @@
+﻿<template>
+  <Sidebar class="flex flex-col w-64 h-full p-5 border-none bg-[#F4EBFF] bg-[radial-gradient(circle_at_20%_20%,_rgba(244,235,255,1)_0%,_rgba(255,255,255,1)_50%,_rgba(244,235,255,1)_100%)]">
+    <SidebarHeader class="p-4">
+      <h1 class="text-4xl font-bold text-5xl playfair-italic">Dine.io</h1>
+      <span class="text-xs">Management Software</span>
+    </SidebarHeader>
+
+    <SidebarContent>
+      <SidebarGroup v-for="(menuGroup, groupIndex) in menuGroups" :key="groupIndex">
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <template v-for="menu in menuGroup" :key="menu.url">
+              <!-- Menu item without children -->
+              <SidebarMenuItem v-if="!menu.children || menu.children.length === 0">
+                <SidebarMenuButton as-child>
+                  <NuxtLink :to="menu.url" :class="['flex items-center', route.path === menu.url ? 'font-bold' : 'font-medium']">
+                    <Home v-if="menu.icon === 'lucide:home'" class="w-4 h-4 mr-2" />
+                    <Building v-else-if="menu.icon === 'lucide:building'" class="w-4 h-4 mr-2" />
+                    <FileText v-else-if="menu.icon === 'lucide:file-text'" class="w-4 h-4 mr-2" />
+                    <ClipboardList v-else-if="menu.icon === 'lucide:clipboard-list'" class="w-4 h-4 mr-2" />
+                    <BarChart3 v-else-if="menu.icon === 'lucide:bar-chart-3'" class="w-4 h-4 mr-2" />
+                    <FileBarChart v-else-if="menu.icon === 'lucide:file-bar-chart'" class="w-4 h-4 mr-2" />
+                    <User v-else-if="menu.icon === 'lucide:user'" class="w-4 h-4 mr-2" />
+                    <Settings v-else-if="menu.icon === 'lucide:settings'" class="w-4 h-4 mr-2" />
+                    {{ menu.title }}
+                    <SidebarMenuBadge v-if="menu.badge" class="ml-auto">
+                      {{ menu.badge }}
+                    </SidebarMenuBadge>
+                  </NuxtLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+
+              <!-- Menu item with children -->
+              <SidebarMenuItem v-else>
+                <SidebarMenuButton @click="toggleSubmenu(menu.url)">
+                  <Home v-if="menu.icon === 'lucide:home'" class="w-4 h-4 mr-2" />
+                  <Building v-else-if="menu.icon === 'lucide:building'" class="w-4 h-4 mr-2" />
+                  <FileText v-else-if="menu.icon === 'lucide:file-text'" class="w-4 h-4 mr-2" />
+                  <ClipboardList v-else-if="menu.icon === 'lucide:clipboard-list'" class="w-4 h-4 mr-2" />
+                  <BarChart3 v-else-if="menu.icon === 'lucide:bar-chart-3'" class="w-4 h-4 mr-2" />
+                  <FileBarChart v-else-if="menu.icon === 'lucide:file-bar-chart'" class="w-4 h-4 mr-2" />
+                  <User v-else-if="menu.icon === 'lucide:user'" class="w-4 h-4 mr-2" />
+                  <Settings v-else-if="menu.icon === 'lucide:settings'" class="w-4 h-4 mr-2" />
+                  {{ menu.title }}
+                  <Icon 
+                    :name="expandedMenus.includes(menu.url) ? 'lucide:chevron-down' : 'lucide:chevron-right'" 
+                    class="w-4 h-4 ml-auto transition-transform"
+                  />
+                </SidebarMenuButton>
+                <SidebarMenuSub v-if="expandedMenus.includes(menu.url)">
+                  <SidebarMenuItem v-for="child in menu.children" :key="child.url">
+                    <SidebarMenuButton as-child>
+                      <NuxtLink :to="child.url" :class="['flex items-center pl-6', route.path === child.url ? 'font-bold' : 'font-semibold']">
+                        <Home v-if="child.icon === 'lucide:home'" class="w-4 h-4 mr-2" />
+                        <Building v-else-if="child.icon === 'lucide:building'" class="w-4 h-4 mr-2" />
+                        <FileText v-else-if="child.icon === 'lucide:file-text'" class="w-4 h-4 mr-2" />
+                        <ClipboardList v-else-if="child.icon === 'lucide:clipboard-list'" class="w-4 h-4 mr-2" />
+                        <BarChart3 v-else-if="child.icon === 'lucide:bar-chart-3'" class="w-4 h-4 mr-2" />
+                        <FileBarChart v-else-if="child.icon === 'lucide:file-bar-chart'" class="w-4 h-4 mr-2" />
+                        <User v-else-if="child.icon === 'lucide:user'" class="w-4 h-4 mr-2" />
+                        <Settings v-else-if="child.icon === 'lucide:settings'" class="w-4 h-4 mr-2" />
+                        {{ child.title }}
+                        <SidebarMenuBadge v-if="child.badge" class="ml-auto">
+                          {{ child.badge }}
+                        </SidebarMenuBadge>
+                      </NuxtLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenuSub>
+              </SidebarMenuItem>
+            </template>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    </SidebarContent>
+
+    <SidebarFooter class="p-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-500"></div>
+          <div class="ml-2">
+            <p v-if="user" class="text-sm font-medium">{{ user.firstName }} {{ user.lastName }}</p>
+            <p v-if="user" class="text-xs text-gray-400">{{ user.email }}</p>
+            <p v-else class="text-sm text-gray-400">Non connect├®</p>
+          </div>
+        </div>
+        <button 
+          v-if="user"
+          @click="logout" 
+          class="text-sm text-red-500 hover:text-red-600 transition-colors"
+        >
+          D├®connexion
+        </button>
+      </div>
+    </SidebarFooter>
+  </Sidebar>
+</template>
+
+<script setup lang="ts">
+import { Sidebar, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuBadge } from '@/components/ui/sidebar'
+import { useAuthStore } from '@/stores/auth'
+import { useMenuStore } from '@/stores/menu'
+import { computed, ref } from 'vue'
+import type { Menu } from '~/stores/menu'
+import { Home, Building, FileText, ClipboardList, BarChart3, FileBarChart, User, Settings } from 'lucide-vue-next'
+import { useRoute } from 'vue-router'
+
+const authStore = useAuthStore()
+const menuStore = useMenuStore()
+const user = computed(() => authStore.user)
+const route = useRoute()
+
+// Track expanded submenus
+const expandedMenus = ref<string[]>([])
+
+// Group menus by category for better organization
+const menuGroups = computed(() => {
+  const menus = menuStore.menus
+  const groups = []
+  
+  // Dashboard group
+  const dashboardGroup = menus.filter(menu => menu.title === 'Dashboard')
+  if (dashboardGroup.length > 0) groups.push(dashboardGroup)
+  
+  // Organizations group
+  const orgGroup = menus.filter(menu => menu.title === 'Organizations' || menu.title.includes('Organization'))
+  if (orgGroup.length > 0) groups.push(orgGroup)
+  
+  // Project group (if exists)
+  const projectGroup = menus.filter(menu => menu.title !== 'Dashboard' && 
+                                           menu.title !== 'Organizations' && 
+                                           !menu.title.includes('Organization') &&
+                                           (menu.title.includes('Project') || menu.children?.some(child => child.title.includes('Project'))))
+  if (projectGroup.length > 0) groups.push(projectGroup)
+  
+  // Forms & Responses group
+  const formsGroup = menus.filter(menu => menu.title === 'Forms' || menu.title === 'Responses')
+  if (formsGroup.length > 0) groups.push(formsGroup)
+  
+  // Analytics group
+  const analyticsGroup = menus.filter(menu => menu.title === 'Analytics' || menu.title === 'Reports')
+  if (analyticsGroup.length > 0) groups.push(analyticsGroup)
+  
+  // Settings group
+  const settingsGroup = menus.filter(menu => menu.title === 'Profile' || menu.title === 'Settings')
+  if (settingsGroup.length > 0) groups.push(settingsGroup)
+  
+  return groups
+})
+
+function toggleSubmenu(menuUrl: string) {
+  const index = expandedMenus.value.indexOf(menuUrl)
+  if (index > -1) {
+    expandedMenus.value.splice(index, 1)
+  } else {
+    expandedMenus.value.push(menuUrl)
+  }
+}
+
+function logout() {
+  authStore.logout()
+  menuStore.clearContext()
+}
+</script>

@@ -1,0 +1,42 @@
+﻿<template>
+  <Breadcrumb class="hidden md:flex">
+    <BreadcrumbList>
+      <BreadcrumbItem>
+        <BreadcrumbLink as-child>
+          <NuxtLink to="/">
+            <HomeIcon class="h-4 w-4" />
+            <span class="sr-only">Home</span>
+          </NuxtLink>
+        </BreadcrumbLink>
+      </BreadcrumbItem>
+      <template v-for="menu in breadcrumbs" :key="menu.title">
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink v-if="menu.url" as-child>
+            <NuxtLink :to="menu.url" class="transition-colors hover:text-foreground">
+              {{ menu.title }}
+            </NuxtLink>
+          </BreadcrumbLink>
+          <BreadcrumbPage v-else class="font-normal text-foreground">
+            {{ menu.title }}
+          </BreadcrumbPage>
+        </BreadcrumbItem>
+      </template>
+    </BreadcrumbList>
+  </Breadcrumb>
+</template>
+
+<script lang="ts" setup>
+import { HomeIcon } from 'lucide-vue-next'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
+import type { Breadcrumb as BreadcrumbMenu } from '~/stores/menu'
+
+defineProps<{ breadcrumbs: BreadcrumbMenu[] }>()
+</script>

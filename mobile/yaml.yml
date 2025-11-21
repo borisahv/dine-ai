@@ -1,0 +1,181 @@
+openapi: 3.0.0
+info:
+  title: Test swagger
+  description: Testing the Fastify swagger API
+  version: 0.1.0
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+        code:
+          type: string
+        path:
+          type: string
+    Errors:
+      type: array
+      items:
+        $ref: "#/components/schemas/Error"
+    Organization:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        organization:
+          type: object
+          properties:
+            id:
+              type: string
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /v1/organizations/:organizationId: {}
+  /v1/organizations:
+    get:
+      tags:
+        - organization
+      description: Organizations
+      security:
+        - Bearer: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Organization"
+    post:
+      tags:
+        - organization
+      description: Create organization
+      security:
+        - Bearer: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+  /v1/profile: {}
+  /v1/projects/:projectId: {}
+  /v1/projects:
+    get:
+      tags:
+        - project
+      description: Projects
+      security:
+        - Bearer: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      tags:
+        - project
+      description: Create project
+      security:
+        - Bearer: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                organizationId:
+                  type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+  /v1/users: {}
+  /v1/login:
+    post:
+      tags:
+        - auth
+      description: Login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Errors"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Errors"
+servers:
+  - url: http://localhost:4000
+    description: Development server
+tags:
+  - name: auth
+    description: Authentication
+  - name: organization
+    description: organization
+  - name: profile
+    description: Profile
+externalDocs:
+  url: https://swagger.io
+  description: Find more info here

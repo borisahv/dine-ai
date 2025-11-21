@@ -1,0 +1,79 @@
+﻿import { FastifyReply, FastifyRequest } from 'fastify'
+import { inject } from 'inversify'
+import { DI_TYPES } from '../../../../di-types'
+import { ProjectRepository } from '../../../../domain/repositories/project-repository'
+import { z } from 'zod'
+
+export default class {
+  constructor(
+    @inject(DI_TYPES.ProjectRepository) private projectRepository: ProjectRepository
+  ) {}
+
+  async call(request: FastifyRequest, reply: FastifyReply) {
+    const schema = z.object({
+      limit: z.preprocess(
+        (val) => Number(val),
+        z.number().int().positive().optional().default(10)
+      ),
+      sort: z.string().optional().default('-createdAt'),
+    })
+
+    const query = schema.parse(request.query)
+    
+    // Note: The repository currently does not support sorting or limiting.
+    // This is a placeholder for when that functionality is added.
+    const projects = await this.projectRepository.findAllWithFormCount()
+
+    const sortedProjects = projects.sort((a, b) => {
+      if (query.sort === 'createdAt') {
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      }
+      // Default to descending order
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    })
+
+    const limitedProjects = sortedProjects.slice(0, query.limit)
+
+    return reply.send(limitedProjects)
+  }
+
+  get openapi() {
+    return {
+      description: 'Get all projects with form count',
+      security: [
+        {
+          Bearer: [],
+        }
+      ],
+      parameters: [
+        {
+          in: 'query',
+          name: 'limit',
+          schema: { type: 'integer', default: 10 },
+          description: 'The number of projects to return'
+        },
+        {
+          in: 'query',
+          name: 'sort',
+          schema: { type: 'string', default: '-createdAt' },
+          description: 'The sort order. Use - for descending order (e.g., -createdAt)'
+        }
+      ],
+      responses: {
+        200: {
+          description: 'Successful response',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'array',
+                items: {
+                  $ref: '#/components/schemas/Project',
+                }
+              }
+            },
+          },
+        },
+      },
+    }
+  }
+}

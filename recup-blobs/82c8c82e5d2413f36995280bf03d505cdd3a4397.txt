@@ -1,0 +1,444 @@
+﻿import { defineStore } from 'pinia'
+
+export type MenuItem = {
+  title: string
+  url: string
+  icon?: string
+  children?: MenuItem[]
+  badge?: string
+}
+
+export type Menu = {
+  title: string
+  url: string
+  icon?: string
+  children?: MenuItem[]
+  badge?: string
+}
+
+export type Breadcrumb = {
+  title: string
+  url?: string
+}
+
+export const useMenuStore = defineStore('menu', {
+  state: (): { 
+    menus: Menu[], 
+    breadcrumbs: Breadcrumb[],
+    currentOrganizationId?: string,
+    currentProjectId?: string,
+    currentFormId?: string
+  } => ({
+    menus: [
+      {
+        title: 'Dashboard',
+        url: '/',
+        icon: 'lucide:home'
+      },
+      {
+        title: 'Organizations',
+        url: '/organizations',
+        icon: 'lucide:building'
+      },
+      {
+        title: 'Forms',
+        url: '/forms',
+        icon: 'lucide:file-text'
+      },
+      {
+        title: 'Responses',
+        url: '/responses',
+        icon: 'lucide:clipboard-list'
+      },
+      {
+        title: 'Analytics',
+        url: '/stats',
+        icon: 'lucide:bar-chart-3'
+      },
+      {
+        title: 'Reports',
+        url: '/reports',
+        icon: 'lucide:file-bar-chart'
+      },
+      {
+        title: 'Profile',
+        url: '/profile',
+        icon: 'lucide:user'
+      },
+      {
+        title: 'Settings',
+        url: '/settings',
+        icon: 'lucide:settings'
+      }
+    ],
+    breadcrumbs: [],
+    currentOrganizationId: undefined,
+    currentProjectId: undefined,
+    currentFormId: undefined
+  }),
+  actions: {
+    setBaseMenu() {
+      this.menus = [
+        {
+          title: 'Dashboard',
+          url: '/',
+          icon: 'lucide:home'
+        },
+        {
+          title: 'Organizations',
+          url: '/organizations',
+          icon: 'lucide:building'
+        },
+        {
+          title: 'Forms',
+          url: '/forms',
+          icon: 'lucide:file-text'
+        },
+        {
+          title: 'Responses',
+          url: '/responses',
+          icon: 'lucide:clipboard-list'
+        },
+        {
+          title: 'Analytics',
+          url: '/stats',
+          icon: 'lucide:bar-chart-3'
+        },
+        {
+          title: 'Reports',
+          url: '/reports',
+          icon: 'lucide:file-bar-chart'
+        },
+        {
+          title: 'Profile',
+          url: '/profile',
+          icon: 'lucide:user'
+        },
+        {
+          title: 'Settings',
+          url: '/settings',
+          icon: 'lucide:settings'
+        }
+      ]
+    },
+    
+    setOrganizationMenu(organizationId: string, organizationName: string) {
+      this.currentOrganizationId = organizationId
+      this.menus = [
+        {
+          title: 'Dashboard',
+          url: '/',
+          icon: 'lucide:home'
+        },
+        {
+          title: 'Organizations',
+          url: '/organizations',
+          icon: 'lucide:building'
+        },
+        {
+          title: organizationName,
+          url: `/organizations/${organizationId}`,
+          icon: 'lucide:building-2',
+          children: [
+            {
+              title: 'Overview',
+              url: `/organizations/${organizationId}`,
+              icon: 'lucide:eye'
+            },
+            {
+              title: 'Edit',
+              url: `/organizations/${organizationId}/edit`,
+              icon: 'lucide:edit'
+            },
+            {
+              title: 'Projects',
+              url: `/organizations/${organizationId}/projects`,
+              icon: 'lucide:folder'
+            }
+          ]
+        },
+        {
+          title: 'Forms',
+          url: '/forms',
+          icon: 'lucide:file-text'
+        },
+        {
+          title: 'Responses',
+          url: '/responses',
+          icon: 'lucide:clipboard-list'
+        },
+        {
+          title: 'Analytics',
+          url: '/stats',
+          icon: 'lucide:bar-chart-3'
+        },
+        {
+          title: 'Reports',
+          url: '/reports',
+          icon: 'lucide:file-bar-chart'
+        },
+        {
+          title: 'Profile',
+          url: '/profile',
+          icon: 'lucide:user'
+        },
+        {
+          title: 'Settings',
+          url: '/settings',
+          icon: 'lucide:settings'
+        }
+      ]
+    },
+
+    setProjectMenu(organizationId: string, organizationName: string, projectId: string, projectName: string) {
+      this.currentOrganizationId = organizationId
+      this.currentProjectId = projectId
+      this.menus = [
+        {
+          title: 'Dashboard',
+          url: '/',
+          icon: 'lucide:home'
+        },
+        {
+          title: 'Organizations',
+          url: '/organizations',
+          icon: 'lucide:building'
+        },
+        {
+          title: organizationName,
+          url: `/organizations/${organizationId}`,
+          icon: 'lucide:building-2',
+          children: [
+            {
+              title: 'Overview',
+              url: `/organizations/${organizationId}`,
+              icon: 'lucide:eye'
+            },
+            {
+              title: 'Edit',
+              url: `/organizations/${organizationId}/edit`,
+              icon: 'lucide:edit'
+            },
+            {
+              title: 'Projects',
+              url: `/organizations/${organizationId}/projects`,
+              icon: 'lucide:folder'
+            }
+          ]
+        },
+        {
+          title: projectName,
+          url: `/organizations/${organizationId}/projects/${projectId}`,
+          icon: 'lucide:folder-open',
+          children: [
+            {
+              title: 'Overview',
+              url: `/organizations/${organizationId}/projects/${projectId}`,
+              icon: 'lucide:eye'
+            },
+            {
+              title: 'Edit',
+              url: `/organizations/${organizationId}/projects/${projectId}/edit`,
+              icon: 'lucide:edit'
+            },
+            {
+              title: 'Forms',
+              url: `/organizations/${organizationId}/projects/${projectId}/forms`,
+              icon: 'lucide:file-text'
+            }
+          ]
+        },
+        {
+          title: 'Forms',
+          url: '/forms',
+          icon: 'lucide:file-text'
+        },
+        {
+          title: 'Responses',
+          url: '/responses',
+          icon: 'lucide:clipboard-list'
+        },
+        {
+          title: 'Analytics',
+          url: '/stats',
+          icon: 'lucide:bar-chart-3'
+        },
+        {
+          title: 'Reports',
+          url: '/reports',
+          icon: 'lucide:file-bar-chart'
+        },
+        {
+          title: 'Profile',
+          url: '/profile',
+          icon: 'lucide:user'
+        },
+        {
+          title: 'Settings',
+          url: '/settings',
+          icon: 'lucide:settings'
+        }
+      ]
+    },
+
+    setFormMenu(organizationId: string, organizationName: string, projectId: string, projectName: string, formId: string, formName: string) {
+      this.currentOrganizationId = organizationId
+      this.currentProjectId = projectId
+      this.currentFormId = formId
+      this.menus = [
+        {
+          title: 'Dashboard',
+          url: '/',
+          icon: 'lucide:home'
+        },
+        {
+          title: 'Organizations',
+          url: '/organizations',
+          icon: 'lucide:building'
+        },
+        {
+          title: organizationName,
+          url: `/organizations/${organizationId}`,
+          icon: 'lucide:building-2',
+          children: [
+            {
+              title: 'Overview',
+              url: `/organizations/${organizationId}`,
+              icon: 'lucide:eye'
+            },
+            {
+              title: 'Edit',
+              url: `/organizations/${organizationId}/edit`,
+              icon: 'lucide:edit'
+            },
+            {
+              title: 'Projects',
+              url: `/organizations/${organizationId}/projects`,
+              icon: 'lucide:folder'
+            }
+          ]
+        },
+        {
+          title: projectName,
+          url: `/organizations/${organizationId}/projects/${projectId}`,
+          icon: 'lucide:folder-open',
+          children: [
+            {
+              title: 'Overview',
+              url: `/organizations/${organizationId}/projects/${projectId}`,
+              icon: 'lucide:eye'
+            },
+            {
+              title: 'Edit',
+              url: `/organizations/${organizationId}/projects/${projectId}/edit`,
+              icon: 'lucide:edit'
+            },
+            {
+              title: 'Forms',
+              url: `/organizations/${organizationId}/projects/${projectId}/forms`,
+              icon: 'lucide:file-text'
+            }
+          ]
+        },
+        {
+          title: formName,
+          url: `/organizations/${organizationId}/projects/${projectId}/forms/${formId}`,
+          icon: 'lucide:file-text',
+          children: [
+            {
+              title: 'Overview',
+              url: `/organizations/${organizationId}/projects/${projectId}/forms/${formId}`,
+              icon: 'lucide:eye'
+            },
+            {
+              title: 'Edit',
+              url: `/organizations/${organizationId}/projects/${projectId}/forms/${formId}/edit`,
+              icon: 'lucide:edit'
+            },
+            {
+              title: 'Details',
+              url: `/organizations/${organizationId}/projects/${projectId}/forms/${formId}/details`,
+              icon: 'lucide:info'
+            },
+            {
+              title: 'Responses',
+              url: `/organizations/${organizationId}/projects/${projectId}/forms/${formId}/responses`,
+              icon: 'lucide:clipboard-list'
+            }
+          ]
+        },
+        {
+          title: 'Forms',
+          url: '/forms',
+          icon: 'lucide:file-text'
+        },
+        {
+          title: 'Responses',
+          url: '/responses',
+          icon: 'lucide:clipboard-list'
+        },
+        {
+          title: 'Analytics',
+          url: '/stats',
+          icon: 'lucide:bar-chart-3'
+        },
+        {
+          title: 'Reports',
+          url: '/reports',
+          icon: 'lucide:file-bar-chart'
+        },
+        {
+          title: 'Profile',
+          url: '/profile',
+          icon: 'lucide:user'
+        },
+        {
+          title: 'Settings',
+          url: '/settings',
+          icon: 'lucide:settings'
+        }
+      ]
+    },
+
+    updateMenuFromRoute(route: any) {
+      // Extract IDs from route path
+      const path = route.path
+      const pathParts = path.split('/').filter(Boolean)
+      
+      // Reset context
+      this.clearContext()
+      
+      // Check for organization context
+      if (pathParts[0] === 'organizations' && pathParts[1]) {
+        const organizationId = pathParts[1]
+        // TODO: Fetch organization name from API or store
+        this.setOrganizationMenu(organizationId, 'Organization')
+        
+        // Check for project context
+        if (pathParts[2] === 'projects' && pathParts[3]) {
+          const projectId = pathParts[3]
+          // TODO: Fetch project name from API or store
+          this.setProjectMenu(organizationId, 'Organization', projectId, 'Project')
+          
+          // Check for form context
+          if (pathParts[4] === 'forms' && pathParts[5]) {
+            const formId = pathParts[5]
+            // TODO: Fetch form name from API or store
+            this.setFormMenu(organizationId, 'Organization', projectId, 'Project', formId, 'Form')
+          }
+        }
+      }
+    },
+
+    setBreadcrumbs(breadcrumbs: Breadcrumb[]) {
+      this.breadcrumbs = breadcrumbs
+    },
+
+    clearContext() {
+      this.currentOrganizationId = undefined
+      this.currentProjectId = undefined
+      this.currentFormId = undefined
+      this.setBaseMenu()
+    }
+  },
+})

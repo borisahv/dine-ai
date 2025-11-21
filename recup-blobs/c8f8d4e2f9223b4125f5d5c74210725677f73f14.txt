@@ -1,0 +1,97 @@
+﻿<template>
+  <div class="space-y-8">
+    <div class="p-8 rounded-xl bg-purple-50 border border-purple-100">
+      <h1 class="text-3xl font-bold text-gray-900">Bienvenue sur votre tableau de bord</h1>
+      <p class="text-gray-600 mt-2">Voici un aper├ºu de l'activit├® sur votre plateforme.</p>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <Card>
+        <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle class="text-sm font-medium">
+            Organisations
+          </CardTitle>
+          <Building2 class="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div class="text-2xl font-bold">...</div>
+          <p class="text-xs text-muted-foreground">
+            Total des organisations cr├®├®es
+          </p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle class="text-sm font-medium">
+            Projets
+          </CardTitle>
+          <FolderKanban class="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div class="text-2xl font-bold">...</div>
+          <p class="text-xs text-muted-foreground">
+            Total des projets cr├®├®s
+          </p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle class="text-sm font-medium">
+            Formulaires
+          </CardTitle>
+          <ClipboardList class="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div class="text-2xl font-bold">...</div>
+          <p class="text-xs text-muted-foreground">
+            Total des formulaires cr├®├®s
+          </p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle class="text-sm font-medium">
+            R├®ponses
+          </CardTitle>
+          <MessageSquareText class="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div class="text-2xl font-bold">...</div>
+          <p class="text-xs text-muted-foreground">
+            Total des r├®ponses collect├®es
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <CardTitle>Acc├¿s Rapide</CardTitle>
+          <CardDescription>Actions courantes pour d├®marrer rapidement.</CardDescription>
+        </CardHeader>
+        <CardContent class="grid gap-4">
+          <NuxtLink to="/organizations/new" class="flex items-center p-4 rounded-lg hover:bg-gray-50 transition-colors">
+            <PlusCircle class="h-6 w-6 text-purple-900 mr-4" />
+            <div>
+              <p class="font-semibold">Nouvelle Organisation</p>
+              <p class="text-sm text-muted-foreground">Cr├®ez une nouvelle organisation pour commencer.</p>
+            </div>
+          </NuxtLink>
+          <NuxtLink to="/organizations" class="flex items-center p-4 rounded-lg hover:bg-gray-50 transition-colors">
+            <Eye class="h-6 w-6 text-purple-900 mr-4" />
+            <div>
+              <p class="font-semibold">Voir les Organisations</p>
+              <p class="text-sm text-muted-foreground">Parcourez toutes vos organisations et projets.</p>
+            </div>
+          </NuxtLink>
+        </CardContent>
+      </Card>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Building2, FolderKanban, ClipboardList, MessageSquareText, PlusCircle, Eye } from 'lucide-vue-next'
+</script>

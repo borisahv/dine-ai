@@ -1,0 +1,348 @@
+﻿<template>
+  <div class="container mx-auto p-6">
+    <div class="mb-8">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">Forms</h1>
+          <p class="text-gray-600 mt-2">Manage all forms across organizations and projects</p>
+        </div>
+        <Button @click="createForm">
+          <Icon name="lucide:plus" class="w-4 h-4 mr-2" />
+          Create Form
+        </Button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <Card class="mb-6">
+      <CardContent class="p-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div>
+            <Label for="organization">Organization</Label>
+            <Select v-model="filters.organizationId">
+              <SelectTrigger>
+                <SelectValue placeholder="All Organizations" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Organizations</SelectItem>
+                <SelectItem v-for="org in organizations" :key="org.id" :value="org.id">
+                  {{ org.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div>
+            <Label for="project">Project</Label>
+            <Select v-model="filters.projectId">
+              <SelectTrigger>
+                <SelectValue placeholder="All Projects" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Projects</SelectItem>
+                <SelectItem v-for="project in filteredProjects" :key="project.id" :value="project.id">
+                  {{ project.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div>
+            <Label for="status">Status</Label>
+            <Select v-model="filters.status">
+              <SelectTrigger>
+                <SelectValue placeholder="All Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Status</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="draft">Draft</SelectItem>
+                <SelectItem value="archived">Archived</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div>
+            <Label for="search">Search</Label>
+            <Input 
+              v-model="filters.search" 
+              placeholder="Search forms..."
+              class="w-full"
+            />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <!-- Forms Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <Card v-for="form in filteredForms" :key="form.id" class="hover:shadow-lg transition-shadow">
+        <CardHeader>
+          <div class="flex justify-between items-start">
+            <div>
+              <CardTitle class="text-lg">{{ form.name }}</CardTitle>
+              <CardDescription>{{ form.description || 'No description' }}</CardDescription>
+            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger as-child>
+                <Button variant="ghost" size="sm">
+                  <Icon name="lucide:more-horizontal" class="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem @click="viewForm(form)">
+                  <Icon name="lucide:eye" class="w-4 h-4 mr-2" />
+                  View
+                </DropdownMenuItem>
+                <DropdownMenuItem @click="editForm(form)">
+                  <Icon name="lucide:edit" class="w-4 h-4 mr-2" />
+                  Edit
+                </DropdownMenuItem>
+                <DropdownMenuItem @click="viewResponses(form)">
+                  <Icon name="lucide:clipboard-list" class="w-4 h-4 mr-2" />
+                  Responses
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem @click="duplicateForm(form)" class="text-blue-600">
+                  <Icon name="lucide:copy" class="w-4 h-4 mr-2" />
+                  Duplicate
+                </DropdownMenuItem>
+                <DropdownMenuItem @click="archiveForm(form)" class="text-orange-600">
+                  <Icon name="lucide:archive" class="w-4 h-4 mr-2" />
+                  Archive
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem @click="deleteForm(form)" class="text-red-600">
+                  <Icon name="lucide:trash-2" class="w-4 h-4 mr-2" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </CardHeader>
+        
+        <CardContent>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-gray-600">Organization:</span>
+              <span class="font-medium">{{ form.organization?.name || 'N/A' }}</span>
+            </div>
+            
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-gray-600">Project:</span>
+              <span class="font-medium">{{ form.project?.name || 'N/A' }}</span>
+            </div>
+            
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-gray-600">Fields:</span>
+              <span class="font-medium">{{ form.fields?.length || 0 }}</span>
+            </div>
+            
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-gray-600">Responses:</span>
+              <span class="font-medium">{{ form.responseCount || 0 }}</span>
+            </div>
+            
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-gray-600">Created:</span>
+              <span class="font-medium">{{ formatDate(form.createdAt) }}</span>
+            </div>
+            
+            <div class="flex items-center justify-between">
+              <Badge :variant="getStatusVariant(form.status)">
+                {{ form.status || 'Active' }}
+              </Badge>
+              <Button variant="outline" size="sm" @click="viewForm(form)">
+                View Form
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <!-- Empty State -->
+    <div v-if="filteredForms.length === 0" class="text-center py-12">
+      <Icon name="lucide:file-text" class="w-16 h-16 text-gray-400 mx-auto mb-4" />
+      <h3 class="text-lg font-medium text-gray-900 mb-2">No forms found</h3>
+      <p class="text-gray-600 mb-4">Create your first form to get started</p>
+      <Button @click="createForm">
+        <Icon name="lucide:plus" class="w-4 h-4 mr-2" />
+        Create Form
+      </Button>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+
+definePageMeta({
+  layout: 'default',
+  middleware: ["auth"]
+})
+
+// Filters
+const filters = ref({
+  organizationId: '',
+  projectId: '',
+  status: '',
+  search: ''
+})
+
+// Mock data
+const organizations = ref([
+  { id: '1', name: 'Restaurant Group A' },
+  { id: '2', name: 'Caf├® Chain B' },
+  { id: '3', name: 'Fine Dining C' }
+])
+
+const projects = ref([
+  { id: '1', name: 'Customer Feedback', organizationId: '1' },
+  { id: '2', name: 'Employee Survey', organizationId: '1' },
+  { id: '3', name: 'Menu Preferences', organizationId: '2' },
+  { id: '4', name: 'Service Quality', organizationId: '3' }
+])
+
+const forms = ref([
+  {
+    id: '1',
+    name: 'Customer Satisfaction Survey',
+    description: 'Gather feedback from customers about their dining experience',
+    organization: { id: '1', name: 'Restaurant Group A' },
+    project: { id: '1', name: 'Customer Feedback' },
+    fields: 15,
+    responseCount: 234,
+    status: 'active',
+    createdAt: '2024-01-15T10:30:00Z'
+  },
+  {
+    id: '2',
+    name: 'Employee Performance Review',
+    description: 'Annual performance evaluation for restaurant staff',
+    organization: { id: '1', name: 'Restaurant Group A' },
+    project: { id: '2', name: 'Employee Survey' },
+    fields: 20,
+    responseCount: 45,
+    status: 'active',
+    createdAt: '2024-01-10T14:20:00Z'
+  },
+  {
+    id: '3',
+    name: 'Menu Item Rating',
+    description: 'Rate and review menu items',
+    organization: { id: '2', name: 'Caf├® Chain B' },
+    project: { id: '3', name: 'Menu Preferences' },
+    fields: 8,
+    responseCount: 156,
+    status: 'draft',
+    createdAt: '2024-01-20T09:15:00Z'
+  }
+])
+
+// Computed properties
+const filteredProjects = computed(() => {
+  if (!filters.value.organizationId) return projects.value
+  return projects.value.filter(project => project.organizationId === filters.value.organizationId)
+})
+
+const filteredForms = computed(() => {
+  let result = forms.value
+
+  if (filters.value.organizationId) {
+    result = result.filter(form => form.organization?.id === filters.value.organizationId)
+  }
+
+  if (filters.value.projectId) {
+    result = result.filter(form => form.project?.id === filters.value.projectId)
+  }
+
+  if (filters.value.status) {
+    result = result.filter(form => form.status === filters.value.status)
+  }
+
+  if (filters.value.search) {
+    const search = filters.value.search.toLowerCase()
+    result = result.filter(form => 
+      form.name.toLowerCase().includes(search) ||
+      form.description?.toLowerCase().includes(search) ||
+      form.organization?.name.toLowerCase().includes(search) ||
+      form.project?.name.toLowerCase().includes(search)
+    )
+  }
+
+  return result
+})
+
+// Methods
+function formatDate(dateString: string) {
+  return new Date(dateString).toLocaleDateString()
+}
+
+function getStatusVariant(status: string) {
+  switch (status) {
+    case 'active': return 'default'
+    case 'draft': return 'secondary'
+    case 'archived': return 'outline'
+    default: return 'default'
+  }
+}
+
+function createForm() {
+  // TODO: Navigate to form creation
+  console.log('Create form clicked')
+}
+
+function viewForm(form: any) {
+  // TODO: Navigate to form view
+  console.log('View form:', form.id)
+}
+
+function editForm(form: any) {
+  // TODO: Navigate to form edit
+  console.log('Edit form:', form.id)
+}
+
+function viewResponses(form: any) {
+  // TODO: Navigate to responses
+  console.log('View responses for form:', form.id)
+}
+
+function duplicateForm(form: any) {
+  // TODO: Duplicate form
+  console.log('Duplicate form:', form.id)
+}
+
+function archiveForm(form: any) {
+  // TODO: Archive form
+  console.log('Archive form:', form.id)
+}
+
+function deleteForm(form: any) {
+  // TODO: Delete form with confirmation
+  console.log('Delete form:', form.id)
+}
+
+// Load data on mount
+onMounted(async () => {
+  try {
+    // TODO: Replace with actual API calls
+    // const [orgsResponse, projectsResponse, formsResponse] = await Promise.all([
+    //   $fetch('/api/v1/organizations'),
+    //   $fetch('/api/v1/projects'),
+    //   $fetch('/api/v1/forms')
+    // ])
+    // organizations.value = orgsResponse
+    // projects.value = projectsResponse
+    // forms.value = formsResponse
+  } catch (error) {
+    console.error('Failed to fetch data:', error)
+  }
+})
+</script> 

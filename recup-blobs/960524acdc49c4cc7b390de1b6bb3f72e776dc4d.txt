@@ -1,0 +1,226 @@
+﻿<template>
+  <div class="container mx-auto p-6">
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900">Profile</h1>
+      <p class="text-gray-600 mt-2">Manage your account information</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Profile Information -->
+      <div class="lg:col-span-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Personal Information</CardTitle>
+            <CardDescription>Update your personal details</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form @submit.prevent="updateProfile" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label for="firstName">First Name</Label>
+                  <Input 
+                    id="firstName" 
+                    v-model="profile.firstName" 
+                    placeholder="Enter your first name"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label for="lastName">Last Name</Label>
+                  <Input 
+                    id="lastName" 
+                    v-model="profile.lastName" 
+                    placeholder="Enter your last name"
+                    required
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label for="email">Email</Label>
+                <Input 
+                  id="email" 
+                  v-model="profile.email" 
+                  type="email" 
+                  placeholder="Enter your email"
+                  required
+                />
+              </div>
+              
+              <div>
+                <Label for="phone">Phone Number</Label>
+                <Input 
+                  id="phone" 
+                  v-model="profile.phone" 
+                  placeholder="Enter your phone number"
+                />
+              </div>
+              
+              <div>
+                <Label for="organization">Organization</Label>
+                <Input 
+                  id="organization" 
+                  v-model="profile.organization" 
+                  placeholder="Enter your organization"
+                />
+              </div>
+              
+              <div>
+                <Label for="role">Role</Label>
+                <Input 
+                  id="role" 
+                  v-model="profile.role" 
+                  placeholder="Enter your role"
+                />
+              </div>
+              
+              <Button type="submit" :disabled="loading">
+                <Icon v-if="loading" name="lucide:loader-2" class="w-4 h-4 mr-2 animate-spin" />
+                {{ loading ? 'Updating...' : 'Update Profile' }}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+
+      <!-- Profile Summary -->
+      <div class="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Profile Summary</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="flex items-center space-x-4 mb-4">
+              <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
+                <Icon name="lucide:user" class="w-8 h-8 text-gray-600" />
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold">{{ profile.firstName }} {{ profile.lastName }}</h3>
+                <p class="text-sm text-gray-500">{{ profile.email }}</p>
+              </div>
+            </div>
+            
+            <div class="space-y-3">
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600">Member since</span>
+                <span class="text-sm font-medium">{{ memberSince }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600">Last login</span>
+                <span class="text-sm font-medium">{{ lastLogin }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600">Status</span>
+                <Badge variant="default">Active</Badge>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Quick Actions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="space-y-2">
+              <Button variant="outline" class="w-full justify-start" @click="changePassword">
+                <Icon name="lucide:lock" class="w-4 h-4 mr-2" />
+                Change Password
+              </Button>
+              <Button variant="outline" class="w-full justify-start" @click="exportData">
+                <Icon name="lucide:download" class="w-4 h-4 mr-2" />
+                Export Data
+              </Button>
+              <Button variant="outline" class="w-full justify-start" @click="deleteAccount">
+                <Icon name="lucide:trash-2" class="w-4 h-4 mr-2" />
+                Delete Account
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { useAuthStore } from '@/stores/auth'
+
+definePageMeta({
+  layout: 'default',
+  middleware: ["auth"]
+})
+
+const authStore = useAuthStore()
+const loading = ref(false)
+
+// Profile data
+const profile = ref({
+  firstName: authStore.user?.firstName || '',
+  lastName: authStore.user?.lastName || '',
+  email: authStore.user?.email || '',
+  phone: '',
+  organization: '',
+  role: ''
+})
+
+// Mock data
+const memberSince = ref('January 2024')
+const lastLogin = ref('2 hours ago')
+
+async function updateProfile() {
+  loading.value = true
+  try {
+    // TODO: Replace with actual API call
+    // await $fetch('/api/v1/profile', {
+    //   method: 'PUT',
+    //   body: profile.value
+    // })
+    
+    // Update auth store
+    if (authStore.user) {
+      authStore.user.firstName = profile.value.firstName
+      authStore.user.lastName = profile.value.lastName
+      authStore.user.email = profile.value.email
+    }
+    
+    // Show success message
+    console.log('Profile updated successfully')
+  } catch (error) {
+    console.error('Failed to update profile:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+function changePassword() {
+  // TODO: Implement password change modal
+  console.log('Change password clicked')
+}
+
+function exportData() {
+  // TODO: Implement data export
+  console.log('Export data clicked')
+}
+
+function deleteAccount() {
+  // TODO: Implement account deletion with confirmation
+  console.log('Delete account clicked')
+}
+
+// Load profile data on mount
+onMounted(async () => {
+  try {
+    // TODO: Replace with actual API call
+    // const response = await $fetch('/api/v1/profile')
+    // profile.value = { ...profile.value, ...response }
+  } catch (error) {
+    console.error('Failed to fetch profile:', error)
+  }
+})
+</script> 

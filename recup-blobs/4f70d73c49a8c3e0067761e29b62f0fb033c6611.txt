@@ -1,0 +1,55 @@
+﻿import { FastifyReply, FastifyRequest } from 'fastify'
+import { inject } from 'inversify'
+import { DI_TYPES } from '../../../../di-types'
+import { Drizzle } from '../../../../infrastructure/drizzle'
+import { organizationsTable, projectsTable, formsTable, responsesTable } from '../../../../infrastructure/drizzle/schema'
+import { count } from 'drizzle-orm'
+
+export default class {
+  constructor(
+    @inject(DI_TYPES.Drizzle) private drizzle: Drizzle,
+  ) {}
+
+  async call(request: FastifyRequest, reply: FastifyReply) {
+    const [organizations] = await this.drizzle.select({ value: count() }).from(organizationsTable)
+    const [projects] = await this.drizzle.select({ value: count() }).from(projectsTable)
+    const [forms] = await this.drizzle.select({ value: count() }).from(formsTable)
+    const [responses] = await this.drizzle.select({ value: count() }).from(responsesTable)
+
+    return reply.send({
+      organizations: organizations.value,
+      projects: projects.value,
+      forms: forms.value,
+      responses: responses.value,
+    })
+  }
+
+  get openapi() {
+    return {
+      description: 'Get dashboard statistics',
+      security: [
+        {
+          Bearer: [],
+        }
+      ],
+      responses: {
+        200: {
+          description: 'Successful response',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  organizations: { type: 'number' },
+                  projects: { type: 'number' },
+                  forms: { type: 'number' },
+                  responses: { type: 'number' },
+                },
+              }
+            },
+          },
+        },
+      },
+    }
+  }
+} 

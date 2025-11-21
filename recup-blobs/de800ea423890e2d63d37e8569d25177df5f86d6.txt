@@ -1,0 +1,101 @@
+﻿import { FastifyReply, FastifyRequest } from 'fastify'
+import { z } from 'zod'
+import { hash } from 'bcrypt'
+import { v4 as uuidv4 } from 'uuid'
+import { sign } from 'jsonwebtoken'
+import { DI_TYPES } from '../../../di-types'
+import { inject } from 'inversify'
+import type { Drizzle } from '../../../infrastructure/drizzle'
+import { usersTable } from '../../../infrastructure/drizzle/schema'
+import { eq, or } from 'drizzle-orm'
+
+export default class {
+  constructor(
+    @inject(DI_TYPES.JwtSecret) private jwtSecret: string,
+    @inject(DI_TYPES.Drizzle) private db: Drizzle,
+  ) {}
+
+  async call(request: FastifyRequest, reply: FastifyReply) {
+    const schema = z.object({
+      email: z.string().email(),
+      phoneNumber: z.string().optional(),
+      password: z.string().min(6),
+      firstName: z.string().min(1),
+      lastName: z.string().min(1),
+      role: z.string().optional().default('user'),
+    })
+    const { email, phoneNumber, password, firstName, lastName, role } = schema.parse(request.body)
+
+    // V├®rifier unicit├® email/phone
+    const existing = await this.db.select().from(usersTable).where(
+      or(
+        eq(usersTable.email, email),
+        phoneNumber ? eq(usersTable.phoneNumber, phoneNumber) : eq(usersTable.id, '__never__')
+      )
+    )
+    if (existing.length > 0) {
+      return reply.status(400).send({ error: 'Email ou t├®l├®phone d├®j├á utilis├®.' })
+    }
+
+    const hashedPassword = await hash(password, 10)
+    const now = new Date()
+    const id = uuidv4()
+    await this.db.insert(usersTable).values({
+      id,
+      createdAt: now,
+      updatedAt: now,
+      email,
+      phoneNumber: phoneNumber ?? null,
+      password: hashedPassword,
+      firstName,
+      lastName,
+      role: role ?? 'user',
+    })
+
+    // G├®n├®rer un JWT comme pour le login
+    const token = sign({ userId: id }, this.jwtSecret, { expiresIn: '30d' })
+    return reply.send({ token })
+  }
+
+  get openapi() {
+    return {
+      description: 'Register a new user',
+      requestBody: {
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                email: { type: 'string' },
+                phoneNumber: { type: 'string' },
+                password: { type: 'string' },
+                firstName: { type: 'string' },
+                lastName: { type: 'string' },
+                role: { type: 'string' },
+              },
+              required: ['email', 'password', 'firstName', 'lastName'],
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'User registered',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  token: { type: 'string' },
+                },
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Email or phone already used',
+        },
+      },
+    }
+  }
+} 

@@ -1,0 +1,79 @@
+﻿export default defineNuxtPlugin((nuxtApp) => {
+  const menuStore = useMenuStore()
+
+  // Update menu when route changes
+  nuxtApp.hook('page:finish', () => {
+    const route = useRoute()
+    menuStore.updateMenuFromRoute(route)
+  })
+
+  // Update breadcrumbs based on route
+  nuxtApp.hook('page:finish', () => {
+    const route = useRoute()
+    const breadcrumbs = generateBreadcrumbs(route)
+    menuStore.setBreadcrumbs(breadcrumbs)
+  })
+})
+
+function generateBreadcrumbs(route: any): Breadcrumb[] {
+  const breadcrumbs: Breadcrumb[] = [
+    { title: 'Dashboard', url: '/' }
+  ]
+
+  const path = route.path
+  const pathParts = path.split('/').filter(Boolean)
+
+  // Organizations
+  if (pathParts[0] === 'organizations') {
+    breadcrumbs.push({ title: 'Organizations', url: '/organizations' })
+    
+    if (pathParts[1]) {
+      // TODO: Get organization name from API or store
+      breadcrumbs.push({ title: 'Organization', url: `/organizations/${pathParts[1]}` })
+      
+      // Projects
+      if (pathParts[2] === 'projects') {
+        breadcrumbs.push({ title: 'Projects', url: `/organizations/${pathParts[1]}/projects` })
+        
+        if (pathParts[3]) {
+          // TODO: Get project name from API or store
+          breadcrumbs.push({ title: 'Project', url: `/organizations/${pathParts[1]}/projects/${pathParts[3]}` })
+          
+          // Forms
+          if (pathParts[4] === 'forms') {
+            breadcrumbs.push({ title: 'Forms', url: `/organizations/${pathParts[1]}/projects/${pathParts[3]}/forms` })
+            
+            if (pathParts[5]) {
+              // TODO: Get form name from API or store
+              breadcrumbs.push({ title: 'Form', url: `/organizations/${pathParts[1]}/projects/${pathParts[3]}/forms/${pathParts[5]}` })
+              
+              // Form actions
+              if (pathParts[6]) {
+                const action = pathParts[6]
+                const actionTitle = action.charAt(0).toUpperCase() + action.slice(1)
+                breadcrumbs.push({ title: actionTitle })
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Other pages
+  if (pathParts[0] === 'forms') {
+    breadcrumbs.push({ title: 'Forms' })
+  } else if (pathParts[0] === 'responses') {
+    breadcrumbs.push({ title: 'Responses' })
+  } else if (pathParts[0] === 'stats') {
+    breadcrumbs.push({ title: 'Analytics' })
+  } else if (pathParts[0] === 'reports') {
+    breadcrumbs.push({ title: 'Reports' })
+  } else if (pathParts[0] === 'profile') {
+    breadcrumbs.push({ title: 'Profile' })
+  } else if (pathParts[0] === 'settings') {
+    breadcrumbs.push({ title: 'Settings' })
+  }
+
+  return breadcrumbs
+}

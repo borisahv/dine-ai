@@ -1,0 +1,47 @@
+{
+  "private": true,
+  "scripts": {
+    "dev": "npx tsx watch src/main.ts",
+    "migration:generate": "drizzle-kit generate",
+    "migration:migrate": "drizzle-kit migrate",
+    "migration:push": "drizzle-kit push",
+    "migration:studio": "drizzle-kit studio",
+    "test-db-connection": "npx tsx src/test-db-connection.ts",
+    "ts-check": "npx tsc --noEmit",
+    "lint": "yarn run eslint --fix",
+    "start": "yarn install && tsc && yarn run migration:push && node build/main.js",
+    "migration:sql": "tsx src/infrastructure/drizzle/migrate.ts"
+  },
+  "dependencies": {
+    "@fastify/cors": "^10.0.2",
+    "@fastify/swagger": "^9.4.0",
+    "@fastify/swagger-ui": "^5.1.0",
+    "bcrypt": "^5.1.1",
+    "class-transformer": "^0.5.1",
+    "dotenv": "^16.4.5",
+    "drizzle-orm": "^0.36.1",
+    "fastify": "^5.1.0",
+    "inversify": "^6.1.4",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1",
+    "reflect-metadata": "^0.2.2",
+    "ts-data-class": "^0.10.0",
+    "uuid": "^11.0.3",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "@stylistic/eslint-plugin": "^2.11.0",
+    "@types/bcrypt": "^5.0.2",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/node": "^22.9.3",
+    "@types/pg": "^8.11.10",
+    "drizzle-kit": "^0.31.1",
+    "eslint": "^9.15.0",
+    "globals": "^15.12.0",
+    "tsx": "3.12.7",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.15.0",
+    "utility-types": "^3.11.0"
+  }
+}
